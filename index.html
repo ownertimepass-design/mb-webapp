@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MB P2P Affiliate</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --y:#FFC323;--y2:#e6a800;--yglow:rgba(255,195,35,0.2);
+  --bg:#111113;--bg2:#1a1a1d;--bg3:#222226;
+  --txt:#fff;--txt2:#8a8a9a;--bdr:rgba(255,255,255,0.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+.page{display:none;flex-direction:column;min-height:100vh;animation:fi .25s ease}
+.page.active{display:flex}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.hdr{padding:14px 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bdr);background:var(--bg);position:sticky;top:0;z-index:10}
+.back{width:34px;height:34px;background:var(--bg3);border:none;border-radius:50%;color:var(--txt);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;letter-spacing:1px}
+.logo b{color:var(--y)}
+.hbtn{margin-left:auto;width:34px;height:34px;background:var(--y);border:none;border-radius:50%;color:#111;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.hero{background:linear-gradient(160deg,#1c1800,#111113 55%);padding:32px 20px 28px;text-align:center;border-bottom:1px solid var(--bdr);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:320px;height:220px;background:radial-gradient(ellipse,rgba(255,195,35,0.1),transparent 70%)}
+.hlogo{font-family:'Rajdhani',sans-serif;font-size:54px;font-weight:700;line-height:1;position:relative}
+.hlogo .m{color:var(--y)}
+.hsub{color:var(--txt2);font-size:12px;margin-top:6px;letter-spacing:2px;text-transform:uppercase}
+.hbadge{display:inline-block;margin-top:10px;background:rgba(255,195,35,0.12);border:1px solid rgba(255,195,35,0.25);border-radius:20px;padding:5px 16px;font-size:12px;color:var(--y)}
+
+.wbox{margin:16px;background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.8;color:var(--txt2)}
+.wbox strong{color:var(--txt)}
+
+.mlist{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.mi{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:15px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;text-decoration:none;color:var(--txt)}
+.mi:active{transform:scale(.98);background:var(--bg3)}
+.mico{width:46px;height:46px;background:linear-gradient(135deg,var(--y),var(--y2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mtx{flex:1}.mtt{font-weight:600;font-size:15px;margin-bottom:2px}.mds{font-size:12px;color:var(--txt2)}.marr{color:var(--txt2);font-size:20px}
+
+.bnav{margin-top:auto;display:flex;border-top:1px solid var(--bdr);background:var(--bg);padding:8px 0 24px}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--txt2);font-size:10px;cursor:pointer;padding:8px 4px;transition:color .2s}
+.nb.on{color:var(--y)}.nb .ni{font-size:22px}
+
+.stitle{padding:18px 16px 12px;font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700}
+.stitle span{color:var(--y)}
+
+.clist{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.ci{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s}
+.ci.sel{border-color:var(--y);background:rgba(255,195,35,.08)}
+.ci:active{transform:scale(.98)}
+.cico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--bg3);flex-shrink:0}
+.ctx{flex:1}.ctt{font-weight:600;font-size:14px}.cds{font-size:12px;color:var(--txt2);margin-top:2px}
+.radio{width:22px;height:22px;border:2px solid var(--bdr);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.ci.sel .radio{border-color:var(--y);background:var(--y)}
+.ci.sel .radio::after{content:'';width:8px;height:8px;background:#111;border-radius:50%;display:block}
+
+.llist{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.li{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s}
+.li.sel{border-color:var(--y);background:rgba(255,195,35,.08)}
+.lflag{font-size:28px}.lname{flex:1;font-weight:600;font-size:15px}
+
+.pbox{margin:16px;background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;padding:24px 20px;text-align:center}
+.pico{font-size:52px;margin-bottom:12px}
+.plbl{font-size:14px;color:var(--txt2);margin-bottom:18px;line-height:1.7}
+.plbl strong{color:var(--txt)}
+.pinp{width:100%;background:var(--bg3);border:2px solid var(--bdr);border-radius:10px;padding:16px;color:var(--txt);font-size:20px;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:4px;text-align:center;outline:none;transition:border-color .2s;text-transform:uppercase}
+.pinp:focus{border-color:var(--y)}
+.pinp::placeholder{letter-spacing:2px;font-size:16px;color:var(--txt2)}
+.pnote{font-size:12px;color:var(--txt2);margin-top:10px}
+
+/* BANNER GRID - Real Images */
+.bgrid{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bcard{background:var(--bg2);border:2px solid var(--bdr);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.bcard.sel{border-color:var(--y)}
+.bcard:active{transform:scale(.97)}
+.bimg-wrap{width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--bg3);position:relative}
+.bimg-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.bimg-wrap .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px}
+.promo-overlay{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(255,195,35,0.95);color:#111;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;padding:3px 10px;border-radius:6px;white-space:nowrap;letter-spacing:1px}
+.binfo{padding:8px 10px;display:flex;align-items:center;justify-content:space-between}
+.bname{font-size:11px;font-weight:600;color:var(--txt2)}
+.bchk{width:18px;height:18px;border:2px solid var(--bdr);border-radius:50%;flex-shrink:0;transition:all .2s}
+.bcard.sel .bchk{border-color:var(--y);background:var(--y)}
+
+.sel-row{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 4px}
+.sel-row span{font-size:13px;color:var(--txt2)}
+.sel-all{background:none;border:1px solid var(--y);border-radius:8px;color:var(--y);font-size:12px;padding:4px 12px;cursor:pointer}
+
+.promo-info{margin:0 16px 12px;background:rgba(255,195,35,.08);border:1px solid rgba(255,195,35,.2);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--txt2);display:flex;align-items:center;gap:10px}
+.promo-info strong{color:var(--y);font-family:'Rajdhani',sans-serif;font-size:15px;letter-spacing:2px}
+
+.btn{display:block;width:calc(100% - 32px);margin:12px 16px 8px;padding:17px;background:linear-gradient(135deg,var(--y),var(--y2));border:none;border-radius:14px;color:#111;font-size:17px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px var(--yglow)}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn2{display:block;width:calc(100% - 32px);margin:0 16px 16px;padding:14px;background:transparent;border:1px solid var(--bdr);border-radius:14px;color:var(--txt2);font-size:15px;cursor:pointer}
+
+.chero{margin:16px 16px 12px;background:linear-gradient(135deg,#1a1500,#2a2000);border:1px solid rgba(255,195,35,.3);border-radius:18px;padding:28px 20px;text-align:center;position:relative;overflow:hidden}
+.chero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,195,35,.15),transparent 70%)}
+.chico{font-size:56px;margin-bottom:12px}
+.chtit{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;margin-bottom:6px}
+.chds{color:var(--txt2);font-size:14px;line-height:1.6}
+.ibox{margin:0 16px 12px;background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:4px 16px}
+.irow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bdr);font-size:14px}
+.irow:last-child{border-bottom:none}
+.il{color:var(--txt2);width:96px;flex-shrink:0;font-size:13px}.iv{color:var(--txt);font-weight:600}
+.cbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px;padding:18px;background:linear-gradient(135deg,var(--y),var(--y2));border:none;border-radius:14px;color:#111;font-size:17px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;text-decoration:none;box-shadow:0 6px 24px var(--yglow)}
+
+.affbox{margin:16px;background:linear-gradient(135deg,#1a1500,#2a2000);border:1px solid rgba(255,195,35,.3);border-radius:18px;padding:26px 20px;text-align:center}
+.affico{font-size:52px;margin-bottom:10px}
+.afftit{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;margin-bottom:6px}
+.affds{color:var(--txt2);font-size:14px;line-height:1.7;margin-bottom:18px}
+.affbtn{display:inline-block;background:linear-gradient(135deg,var(--y),var(--y2));color:#111;padding:14px 32px;border-radius:12px;font-weight:700;font-size:16px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;text-decoration:none;box-shadow:0 4px 16px var(--yglow)}
+
+.fitem{margin:0 16px 8px;background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;overflow:hidden}
+.fq{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;font-size:14px;gap:10px}
+.fa{padding:0 16px;max-height:0;overflow:hidden;transition:all .3s;color:var(--txt2);font-size:13px;line-height:1.7}
+.fa.open{max-height:200px;padding:0 16px 14px}
+.fico{transition:transform .3s;font-style:normal;font-size:20px;color:var(--y);flex-shrink:0}
+.fq.open .fico{transform:rotate(45deg)}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.ocard{background:var(--bg2);border:1px solid rgba(255,195,35,.4);border-radius:20px;padding:32px 24px;text-align:center;width:85%;box-shadow:0 0 40px var(--yglow)}
+.oico{font-size:56px;margin-bottom:12px}
+.otit{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;margin-bottom:8px}
+.ods{color:var(--txt2);font-size:14px;margin-bottom:20px;line-height:1.6}
+.sp{height:24px}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="page active" id="p-home">
+  <div class="hero">
+    <div class="hlogo"><span class="m">M</span>ELBET</div>
+    <div class="hsub">Official Affiliate Program</div>
+    <div class="hbadge">✅ MB P2P Partner Bot</div>
+  </div>
+  <div class="wbox">
+    <strong>🎯 স্বাগতম MB P2P Affiliate Bot-এ!</strong><br><br>
+    🎫 প্রমো কোড দিয়ে ব্যানার ডাউনলোড করুন<br>
+    🤝 Affiliate partner হয়ে আয় করুন<br>
+    📞 অফিসিয়াল ম্যানেজারের সাথে যোগাযোগ করুন<br>
+    ❓ যেকোনো প্রশ্নের উত্তর পান
+  </div>
+  <div class="mlist">
+    <div class="mi" onclick="go('p-cat')">
+      <div class="mico">🎫</div>
+      <div class="mtx"><div class="mtt">Get Banner</div><div class="mds">প্রমো কোড দিয়ে ব্যানার ডাউনলোড করুন</div></div>
+      <div class="marr">›</div>
+    </div>
+    <div class="mi" onclick="go('p-affiliate')">
+      <div class="mico">🤝</div>
+      <div class="mtx"><div class="mtt">Become Affiliate Partner</div><div class="mds">Melbet affiliate হয়ে আয় করুন</div></div>
+      <div class="marr">›</div>
+    </div>
+    <div class="mi" onclick="go('p-contact')">
+      <div class="mico">📞</div>
+      <div class="mtx"><div class="mtt">Contact Manager</div><div class="mds">অফিসিয়াল ম্যানেজারের সাথে কথা বলুন</div></div>
+      <div class="marr">›</div>
+    </div>
+    <div class="mi" onclick="go('p-faq')">
+      <div class="mico">❓</div>
+      <div class="mtx"><div class="mtt">FAQ</div><div class="mds">সাধারণ প্রশ্নের উত্তর</div></div>
+      <div class="marr">›</div>
+    </div>
+  </div>
+  <div class="sp"></div>
+  <div class="bnav">
+    <button class="nb on" onclick="go('p-home')"><span class="ni">🏠</span><span>Home</span></button>
+    <button class="nb" onclick="go('p-cat')"><span class="ni">🎫</span><span>Banner</span></button>
+    <button class="nb" onclick="go('p-affiliate')"><span class="ni">🤝</span><span>Affiliate</span></button>
+    <button class="nb" onclick="go('p-contact')"><span class="ni">📞</span><span>Contact</span></button>
+  </div>
+</div>
+
+<!-- CATEGORY -->
+<div class="page" id="p-cat">
+  <div class="hdr">
+    <button class="back" onclick="go('p-home')">‹</button>
+    <div class="logo">Get <b>Banner</b></div>
+    <button class="hbtn" onclick="go('p-home')">🏠</button>
+  </div>
+  <div class="stitle">Select <span>Category</span></div>
+  <div class="clist">
+    <div class="ci" onclick="selCat(this,'sport')"><div class="cico">⚽</div><div class="ctx"><div class="ctt">Basic Sport Banners</div><div class="cds">Basic banners for sports</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'bonus')"><div class="cico">🎁</div><div class="ctx"><div class="ctt">Basic Bonus Banners</div><div class="cds">Basic banners for freebet Bonus</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'casino')"><div class="cico">🎰</div><div class="ctx"><div class="ctt">Basic Casino Banners</div><div class="cds">Basic banners for casino</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'esport')"><div class="cico">🎮</div><div class="ctx"><div class="ctt">Basic E-sport Banners</div><div class="cds">Basic banners for e-sport</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'champions')"><div class="cico">🏆</div><div class="ctx"><div class="ctt">Champions League</div><div class="cds">UEFA Champions League</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'europa')"><div class="cico">🥈</div><div class="ctx"><div class="ctt">Europa League</div><div class="cds">UEFA Europa League</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'cricket')"><div class="cico">🏏</div><div class="ctx"><div class="ctt">Cricket Matches</div><div class="cds">Worldwide cricket tournaments</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'epl')"><div class="cico">🦁</div><div class="ctx"><div class="ctt">EPL Weekly Matches</div><div class="cds">English Premier League</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'bpl')"><div class="cico">🏅</div><div class="ctx"><div class="ctt">BPL Matches</div><div class="cds">Bangladesh Premier League</div></div><div class="radio"></div></div>
+    <div class="ci" onclick="selCat(this,'ipl')"><div class="cico">🔥</div><div class="ctx"><div class="ctt">IPL Matches</div><div class="cds">Indian Premier League</div></div><div class="radio"></div></div>
+  </div>
+  <button class="btn" onclick="nextLang()">Next →</button>
+  <div class="sp"></div>
+</div>
+
+<!-- LANGUAGE -->
+<div class="page" id="p-lang">
+  <div class="hdr">
+    <button class="back" onclick="go('p-cat')">‹</button>
+    <div class="logo">Select <b>Language</b></div>
+    <button class="hbtn" onclick="go('p-home')">🏠</button>
+  </div>
+  <div class="stitle">Select <span>Language</span></div>
+  <div class="llist">
+    <div class="li" onclick="selLang(this,'bn')"><div class="lflag">🇧🇩</div><div class="lname">বাংলা</div><div class="radio"></div></div>
+    <div class="li" onclick="selLang(this,'en')"><div class="lflag">🇬🇧</div><div class="lname">English</div><div class="radio"></div></div>
+  </div>
+  <button class="btn" onclick="nextPromo()">Next →</button>
+</div>
+
+<!-- PROMO -->
+<div class="page" id="p-promo">
+  <div class="hdr">
+    <button class="back" onclick="go('p-lang')">‹</button>
+    <div class="logo">Promo <b>Code</b></div>
+    <button class="hbtn" onclick="go('p-home')">🏠</button>
+  </div>
+  <div class="stitle">Enter <span>Promo Code</span></div>
+  <div class="pbox">
+    <div class="pico">🎫</div>
+    <div class="plbl"><strong>আপনার প্রমো কোড দিন</strong><br>ব্যানারে আপনার কোড বসে যাবে<br><small>Enter your promo code to embed in banners</small></div>
+    <input class="pinp" id="promo-inp" type="text" placeholder="MBXXX2024" maxlength="20" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+    <div class="pnote">⚠️ শুধুমাত্র Letters ও Numbers</div>
+  </div>
+  <button class="btn" onclick="nextBanners()">Get Banners →</button>
+  <button class="btn2" onclick="skipPromo()">Skip</button>
+</div>
+
+<!-- BANNERS -->
+<div class="page" id="p-banners">
+  <div class="hdr">
+    <button class="back" onclick="go('p-promo')">‹</button>
+    <div class="logo">Select <b>Banner</b></div>
+    <button class="hbtn" onclick="go('p-home')">🏠</button>
+  </div>
+  <div class="stitle">Select <span>Banners</span></div>
+  <div id="promo-info-box" class="promo-info" style="display:none">
+    🎫 Promo Code: <strong id="promo-show"></strong>
+  </div>
+  <div class="sel-row"><span id="sel-count">0 selected</span><button class="sel-all" onclick="selectAll()">Select All</button></div>
+  <div class="bgrid" id="bgrid"></div>
+  <button class="btn" style="margin-top:16px" onclick="downloadSel()">⬇ Download Selected</button>
+  <div class="sp"></div>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="p-contact">
+  <div class="hdr">
+    <button class="back" onclick="go('p-home')">‹</button>
+    <div class="logo">Official <b>Manager</b></div>
+    <button class="hbtn" onclick="go('p-home')">🏠</button>
+  </div>
+  <div class="chero">
+    <div class="chico">👨‍💼</div>
+    <div class="chtit">Official Manager</div>
+    <div class="chds">Melbet Bangladesh অফিসিয়াল ম্যানেজারের সাথে সরাসরি যোগাযোগ করুন</div>
+  </div>
+  <div class="ibox">
+    <div class="irow"><span class="il">✈️ Telegram</span><span class="iv">@Melbet_BdManager</span></div>
+    <div class="irow"><span class="il">🕐 Available</span><span class="iv">24/7 সাপোর্ট</span></div>
+    <div class="irow"><span class="il">🌍 Language</span><span class="iv">বাংলা / English</span></div>
+    <div class="irow"><span class="il">⚡ Response</span><span class="iv">সাথে সাথে উত্তর</span></div>
+  </div>
+  <a href="https://t.me/Melbet_BdManager" class="cbtn"><span>✈️</span><span>যোগাযোগ করুন — @Melbet_BdManager</span></a>
+  <div class="sp"></div>
+</div>
+
+<!-- AFFILIATE -->
+<div class="page" id="p-affiliate">
+  <div class="hdr">
+    <button class="back" onclick="go('p-home')">‹</button>
+    <div class="logo">Become <b>Affiliate</b></div>
+    <button class="hbtn" onclick="go('p-home')">🏠</button>
+  </div>
+  <div class="affbox">
+    <div class="affico">🤝</div>
+    <div class="afftit">Melbet Affiliate Program</div>
+    <div class="affds">রেজিস্ট্রেশন করুন এবং প্রতিটি রেফারেল থেকে আয় করুন!</div>
+    <a href="https://bit.ly/Official_melbetaffiliates" class="affbtn">🚀 এখনই যোগ দিন</a>
+  </div>
+  <div class="mlist" style="margin-top:4px">
+    <div class="mi"><div class="mico">💰</div><div class="mtx"><div class="mtt">Revenue Share</div><div class="mds">প্রতি রেফারেল থেকে % কমিশন</div></div></div>
+    <div class="mi"><div class="mico">📊</div><div class="mtx"><div class="mtt">Live Dashboard</div><div class="mds">Real-time statistics দেখুন</div></div></div>
+    <div class="mi"><div class="mico">🎯</div><div class="mtx"><div class="mtt">Marketing Materials</div><div class="mds">ব্যানার, ভিডিও, প্রমো কোড</div></div></div>
+    <div class="mi"><div class="mico">💳</div><div class="mtx"><div class="mtt">Fast Payment</div><div class="mds">bKash, Nagad, USDT</div></div></div>
+  </div>
+  <div class="sp"></div>
+</div>
+
+<!-- FAQ -->
+<div class="page" id="p-faq">
+  <div class="hdr">
+    <button class="back" onclick="go('p-home')">‹</button>
+    <div class="logo"><b>FAQ</b></div>
+    <button class="hbtn" onclick="go('p-home')">🏠</button>
+  </div>
+  <div class="stitle"><span>FAQ</span></div>
+  <div class="fitem"><div class="fq" onclick="tfaq(this)"><span>Affiliate কীভাবে হব?</span><i class="fico">+</i></div><div class="fa">Melbet affiliate লিংকে গিয়ে রেজিস্ট্রেশন করুন। তারপর @Melbet_BdManager-এর সাথে যোগাযোগ করুন।</div></div>
+  <div class="fitem"><div class="fq" onclick="tfaq(this)"><span>প্রমো কোড কোথায় পাব?</span><i class="fico">+</i></div><div class="fa">Melbet affiliate dashboard থেকে আপনার ব্যক্তিগত প্রমো কোড পাবেন।</div></div>
+  <div class="fitem"><div class="fq" onclick="tfaq(this)"><span>ব্যানার কীভাবে ব্যবহার করব?</span><i class="fico">+</i></div><div class="fa">ব্যানার ডাউনলোড করে Facebook, Instagram বা WhatsApp-এ শেয়ার করুন।</div></div>
+  <div class="fitem"><div class="fq" onclick="tfaq(this)"><span>কমিশন কত পাব?</span><i class="fico">+</i></div><div class="fa">Revenue share model-এ কাজ করে। বিস্তারিত জানতে @Melbet_BdManager-এর সাথে যোগাযোগ করুন।</div></div>
+  <div class="fitem"><div class="fq" onclick="tfaq(this)"><span>পেমেন্ট কীভাবে পাব?</span><i class="fico">+</i></div><div class="fa">bKash, Nagad বা USDT — যেকোনো মাধ্যমে পেমেন্ট নিতে পারবেন।</div></div>
+  <div class="fitem"><div class="fq" onclick="tfaq(this)"><span>সাপোর্ট কোথায় পাব?</span><i class="fico">+</i></div><div class="fa">@Melbet_BdManager-এ যোগাযোগ করুন। ২৪/৭ সাপোর্ট পাবেন।</div></div>
+  <div class="sp"></div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="dl-overlay">
+  <div class="ocard">
+    <div class="oico">✅</div>
+    <div class="otit">Downloaded!</div>
+    <div class="ods">ব্যানার ডাউনলোড সফল!<br>Facebook/Instagram-এ শেয়ার করুন!</div>
+    <button class="btn" style="margin:0" onclick="closeOverlay()">Done ✓</button>
+  </div>
+</div>
+
+<script>
+let cat='',lang='',promo='',selBanners=new Set();
+
+// Real Google Photos thumbnail URLs (from lh3.googleusercontent.com)
+const bannerImages={
+  sport:[
+    'https://lh3.googleusercontent.com/pw/AP1GczNlxNAmhwpmjB1vW9Tt7imiRjc_xzK6ljb2TnpMi9yK-TZFC2TTmNrv0WwhW-pHMfwwidRfLb1h7iMAEKgjkP3zEjvk1axCEYjcSWTNVGJQuHHDMWc=w400-h225-no'
+  ],
+  bonus:[
+    'https://lh3.googleusercontent.com/pw/AP1GczOCNtsIzuuGWmKlFI_47dqxeWBbu1K2443X68WIYJ3yrXLxm87T-DJ-zVVijnlbObEbkJEkM8NOY0Q-uacimyFUoWMVUerPdTtS8yPEA3qVB4r_Upg=w400-h225-no'
+  ],
+  casino:[
+    'https://lh3.googleusercontent.com/pw/AP1GczNprHxXFgsKmi6JhFy3E7efVSPaIKkJ7814qSqhInSbmPekptpTjNuAYpttIP3TAjyxjeJ28UCrLd1OpcDCfG6v8QyKz6cjsZ7S72fLxbwrR0M4310=w400-h225-no'
+  ],
+  esport:[
+    'https://lh3.googleusercontent.com/pw/AP1GczO2GI3k7cFMMaDvgNxk2iEdHAVF6PjhYEyKs_B5gIwLgSqA5eYxl7Vx8HiXfuPMK72i4OULIMvNGsJpuXNrWVJgewOu8jVeo_ns-9i9XPYI16MA5F0=w400-h225-no'
+  ],
+  bpl:[
+    'https://lh3.googleusercontent.com/pw/AP1GczN-1mI_o_IPaw93tgi7Gaem51Iuc7L3EFQAzxXsQlQCJ9nUmey7mXKHFAbIKjp7W916QAobpf1Hoy_w9-qrWVxVRoT0KSw42EXATxzvtzdpcRn1NlI=w400-h225-no'
+  ],
+  champions:[
+    'https://lh3.googleusercontent.com/pw/AP1GczMkapgvvXkgPS0UmLtJsknvEgwt96MpANXwbueAy_ERwPYgH9EqbtG4XOxGDyxKjeDCdnrreYB1ce-D0Xd0SAuaME6a8EsIZHflq3sEZvSbROWNBBw=w400-h225-no'
+  ],
+  cricket:[
+    'https://lh3.googleusercontent.com/pw/AP1GczOvE7tZnmuGDkzhaMu1PE48l_cfBlt9Nx4F_KA5K4CidhhS5-Mcu1CFJoZdssHb9QnvaGtIwxHqr4_WWYCpjry5u8RvP6ii0nP-JtnC8-lNEQtXGg0=w400-h225-no'
+  ],
+  epl:[
+    'https://lh3.googleusercontent.com/pw/AP1GczOLQRVIATNmbnyxNGmitt7IbBVl3Z7wsQSD_UZo1qw_ooXHktDRFG608KB7JmCxDfJmL3izROmBCOkIhuWfegiVu_7BMazUUghXafKFvAGIVERk7KI=w400-h225-no'
+  ],
+  europa:[
+    'https://lh3.googleusercontent.com/pw/AP1GczPf1hX_asbBhLtNT_bfz7ymAc_2pHNGpqPbypjzzH5AshMheC5-3WWNFz5oX8xUFmQUYlBSL5gfsNUyqm7D8ACT-dOWaOXPEedXpiQRVJ7KVRF8Nbc=w400-h225-no'
+  ],
+  ipl:[
+    'https://lh3.googleusercontent.com/pw/AP1GczO0ATnlxckzkXnEyUohjaX2ALgHxLl2ADr1lqpPCfbse6MizqVfETMrC8IkUw4KyFmuibrppfR3WKgDJcT_uT-rTCgT1oEmIOxu-OODVvL-iCk6mhw=w400-h225-no'
+  ]
+};
+
+// Drive folder links for download
+const driveLinks={
+  sport:'https://drive.google.com/drive/folders/17ZMpVWoMXDCrAcCc5kx7h8PS8Ko57nNV',
+  bonus:'https://drive.google.com/drive/folders/1BS_6GNgX9LSPrbzrnxECr5UC54fwVNlX',
+  casino:'https://drive.google.com/drive/folders/1423O1wCvsgn0wzpy4ZivIOVgKZULMrvz',
+  esport:'https://drive.google.com/drive/folders/1I_FcJWcf7HxjaH87utDQV9FJWg4PlBZh',
+  champions:'https://drive.google.com/drive/folders/1sv6Zw0RDBJttVxD7KY2pkdbD1o091ZA-',
+  europa:'https://drive.google.com/drive/folders/1BNtsH3poJQ9Es92Bx_hyekgemTLdwps6',
+  cricket:'https://drive.google.com/drive/folders/1R1UsFJkz89eZKLQflTAxxhB5uQ8iVQkD',
+  epl:'https://drive.google.com/drive/folders/1HbCWkFLawJu2OA-hVC507_YLoKwv41Hg',
+  bpl:'https://drive.google.com/drive/folders/1BKcgCB8tfwbgJNuS-WrEhvwL3ygExj6Z',
+  ipl:'https://drive.google.com/drive/folders/1mny4Odje7zqzVVyE1LrHJ8o12szcB6--'
+};
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function selCat(el,c){document.querySelectorAll('.ci').forEach(i=>i.classList.remove('sel'));el.classList.add('sel');cat=c;}
+function selLang(el,l){document.querySelectorAll('.li').forEach(i=>i.classList.remove('sel'));el.classList.add('sel');lang=l;}
+function nextLang(){if(!cat){alert('একটি category সিলেক্ট করুন!');return;}go('p-lang');}
+function nextPromo(){if(!lang){alert('একটি language সিলেক্ট করুন!');return;}go('p-promo');}
+function nextBanners(){promo=document.getElementById('promo-inp').value.trim();buildBanners();go('p-banners');}
+function skipPromo(){promo='';buildBanners();go('p-banners');}
+
+function buildBanners(){
+  selBanners.clear();updateCount();
+  // promo info
+  const pib=document.getElementById('promo-info-box');
+  const ps=document.getElementById('promo-show');
+  if(promo){pib.style.display='flex';ps.textContent=promo;}
+  else{pib.style.display='none';}
+
+  const grid=document.getElementById('bgrid');
+  grid.innerHTML='';
+  const imgs=bannerImages[cat]||[];
+  // Show 1 real + generate 3 canvas variants
+  const total=4;
+  for(let i=0;i<total;i++){
+    const card=document.createElement('div');
+    card.className='bcard';card.id='bc'+i;
+    card.onclick=()=>toggleBanner(card,i);
+    const hasImg=i<imgs.length;
+    card.innerHTML=`
+      <div class="bimg-wrap">
+        ${hasImg
+          ? `<img src="${imgs[i]}" alt="Banner ${i+1}" crossorigin="anonymous" onerror="this.style.display='none';document.getElementById('cv${i}').style.display='block'">`
+          : ''
+        }
+        <canvas id="cv${i}" width="400" height="225" style="${hasImg?'display:none':''}"></canvas>
+        ${hasImg?'':'<div class="loading">⏳</div>'}
+        ${promo?`<div class="promo-overlay">PROMO: ${promo}</div>`:''}
+      </div>
+      <div class="binfo"><span class="bname">Banner №${i+1}</span><div class="bchk"></div></div>`;
+    grid.appendChild(card);
+    if(!hasImg) setTimeout(()=>drawCanvas(i),60*i+50);
+  }
+}
+
+function drawCanvas(i){
+  const cv=document.getElementById('cv'+i);
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const W=400,H=225;
+  const bgs=['#0d1a2a','#0a1a0d','#1a0a00','#0a001a'];
+  const emojis=['⚽','🏏','🎁','🏆'];
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,bgs[i%4]);g.addColorStop(1,'#0a0a0a');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#FFC323';ctx.fillRect(0,0,W,5);
+  ctx.font='bold 18px Rajdhani,sans-serif';
+  ctx.fillStyle='#FFC323';ctx.fillText('M',12,28);
+  ctx.fillStyle='#fff';ctx.fillText('ELBET',28,28);
+  ctx.font='60px serif';ctx.fillText(emojis[i%4],W/2-30,H/2+20);
+  ctx.fillStyle='rgba(255,255,255,0.2)';
+  ctx.font='10px Inter,sans-serif';ctx.fillText('melbet.com',W-72,H-8);
+  ctx.fillStyle='#FFC323';ctx.fillRect(0,H-4,W,4);
+  cv.style.display='block';
+  const loading=cv.parentElement.querySelector('.loading');
+  if(loading)loading.remove();
+}
+
+function toggleBanner(card,i){
+  card.classList.toggle('sel');
+  if(selBanners.has(i))selBanners.delete(i);else selBanners.add(i);
+  updateCount();
+}
+function updateCount(){const el=document.getElementById('sel-count');if(el)el.textContent=selBanners.size+' selected';}
+function selectAll(){
+  for(let i=0;i<4;i++){const c=document.getElementById('bc'+i);if(c&&!c.classList.contains('sel')){c.classList.add('sel');selBanners.add(i);}}
+  updateCount();
+}
+
+function downloadSel(){
+  if(selBanners.size===0){alert('একটি ব্যানার সিলেক্ট করুন!');return;}
+  // Open Drive folder for full resolution download
+  window.open(driveLinks[cat],'_blank');
+  document.getElementById('dl-overlay').classList.add('show');
+}
+
+function closeOverlay(){document.getElementById('dl-overlay').classList.remove('show');}
+function tfaq(el){
+  const a=el.nextElementSibling;const open=a.classList.contains('open');
+  document.querySelectorAll('.fa').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.fq').forEach(x=>x.classList.remove('open'));
+  if(!open){a.classList.add('open');el.classList.add('open');}
+}
+if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}
+</script>
+</body>
+</html>
